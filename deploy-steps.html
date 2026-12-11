@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railway Deployment Guide — Brightcare Solar</title>
+<style>
+  :root {
+    --navy: #003366;
+    --blue: #0066cc;
+    --green: #1e9000;
+    --bg: #eef3f9;
+    --card: #ffffff;
+    --text: #003366;
+    --muted: #4a6b8a;
+    --border: #dbe7f3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%); color: #fff; padding: 1.2rem 1.5rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 10px rgba(0,51,102,.25); }
+  header img { height: 44px; width: auto; }
+  header .brand { font-size: 1.3rem; font-weight: 700; }
+  header .brand small { display: block; font-size: .75rem; font-weight: 400; opacity: .85; letter-spacing: 2px; text-transform: uppercase; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.8rem; margin-bottom: .5rem; }
+  .subtitle { color: var(--muted); margin-bottom: 2rem; line-height: 1.5; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.6rem; margin-bottom: 1.4rem; box-shadow: 0 4px 14px rgba(0,51,102,.06); position: relative; }
+  .step-num { position: absolute; top: -12px; left: 20px; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .95rem; box-shadow: 0 4px 10px rgba(0,51,102,.25); }
+  .step h2 { font-size: 1.25rem; margin: 0 0 .7rem 0; color: var(--navy); }
+  .step p { color: var(--muted); line-height: 1.6; margin-bottom: .8rem; }
+  .step ul, .step ol { margin-left: 1.4rem; color: var(--muted); line-height: 1.7; }
+  .step li { margin-bottom: .3rem; }
+  .code { background: #0d1b2a; color: #e0f2ff; border-radius: 8px; padding: .9rem 1.1rem; font-family: 'Consolas', monospace; font-size: .85rem; overflow-x: auto; margin: .8rem 0; }
+  .code .key { color: #7dd3fc; }
+  .code .val { color: #a7f3d0; }
+  .btn { display: inline-block; background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; text-decoration: none; padding: .7rem 1.4rem; border-radius: 999px; font-weight: 600; margin: .3rem .3rem .3rem 0; transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-outline { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  .note { background: #fff7e6; border-left: 4px solid #f0ad4e; padding: .9rem 1.1rem; border-radius: 6px; margin: .8rem 0; font-size: .9rem; color: #7a5a00; }
+  .note strong { color: #5a4200; }
+  .check { color: var(--green); font-weight: 700; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .8rem 0; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #f7fafd; border: 1px solid var(--border); border-radius: 8px; padding: .9rem; }
+  .card h4 { font-size: .95rem; margin-bottom: .3rem; color: var(--navy); }
+  .card p { font-size: .85rem; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.png" alt="Brightcare Solar logo">
+  <div class="brand">Brightcare Solar<small>Deployment Guide</small></div>
+</header>
+
+<main>
+  <h1>Deploy to Railway — Step by Step</h1>
+  <p class="subtitle">Follow these steps to get your Brightcare Solar website live on the internet. Total time: about 10 minutes.</p>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>Create a Railway account</h2>
+    <p>Go to <a href="https://railway.app" target="_blank" rel="noopener">railway.app</a> and sign up (GitHub login is easiest).</p>
+    <a class="btn" href="https://railway.app" target="_blank" rel="noopener">Open Railway</a>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>Create a new project</h2>
+    <p>On the Railway dashboard, click <strong>"New Project"</strong> → <strong>"Deploy from GitHub repo"</strong>.</p>
+    <ul>
+      <li>If you haven't connected GitHub yet, click <strong>"Configure GitHub App"</strong> and authorize Railway.</li>
+      <li>Select your repository (BrightcareWebsite).</li>
+      <li>Railway will auto-detect <code>package.json</code>, <code>Procfile</code>, and <code>railway.json</code>.</li>
+    </ul>
+    <div class="note"><strong>Don't have GitHub?</strong> You can also use <strong>"Empty Project"</strong> → upload your code as a ZIP from the project settings, or push via the Railway CLI.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>Add environment variables</h2>
+    <p>In your project, click the service → <strong>"Variables"</strong> tab → <strong>"New Variable"</strong>. Add these:</p>
+    <div class="code">
+<span class="key">NODE_ENV</span> = <span class="val">production</span>
+<span class="key">ADMIN_USER</span> = <span class="val">brightcaresolar</span>
+<span class="key">ADMIN_PASS</span> = <span class="val">your-password-here</span>
+<span class="key">DATA_DIR</span> = <span class="val">/data</span>
+    </div>
+    <p>These tell the server where to store data (<code>/data</code>) and what admin credentials to use.</p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <h2>Attach a persistent Volume (important!)</h2>
+    <p>This keeps your database and uploaded photos alive across redeployments.</p>
+    <ul>
+      <li>Click your service → <strong>"Settings"</strong> → <strong>"Volumes"</strong> → <strong>"New Volume"</strong>.</li>
+      <li>Mount path: <code>/data</code></li>
+      <li>Size: 1 GB is plenty to start.</li>
+    </ul>
+    <div class="note"><strong>Without this volume</strong>, your uploaded photos and inquiries will be wiped every time you redeploy.</div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <h2>Deploy</h2>
+    <p>Railway builds and deploys automatically. Watch the <strong>"Deployments"</strong> tab — you'll see build logs.</p>
+    <ul>
+      <li>Build: installs npm packages (sharp, sqlite3, etc.)</li>
+      <li>Start: runs <code>npm start</code> → <code>node server.js</code></li>
+      <li>Look for: <code>Server running at http://localhost:XXXX</code> in the logs</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-num">6</div>
+    <h2>Get your public URL</h2>
+    <p>Click <strong>"Settings"</strong> → <strong>"Networking"</strong> → <strong>"Generate Domain"</strong>.</p>
+    <p>You'll get a URL like <code>https://brightcare-solar-production.up.railway.app</code>. That's your live site!</p>
+    <div class="grid">
+      <div class="card">
+        <h4>Public site</h4>
+        <p><code>https://your-app.up.railway.app/</code></p>
+      </div>
+      <div class="card">
+        <h4>Admin panel</h4>
+        <p><code>https://your-app.up.railway.app/login</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">7</div>
+    <h2>Test everything</h2>
+    <ul>
+      <li><span class="check">✓</span> Open the public site — check gallery, chatbot, contact form</li>
+      <li><span class="check">✓</span> Go to <code>/login</code> — sign in with <code>brightcaresolar</code> / <code>your-password-here</code></li>
+      <li><span class="check">✓</span> Upload a test project photo — verify it shows on homepage</li>
+      <li><span class="check">✓</span> Submit a contact form — check it appears in admin inquiries</li>
+      <li><span class="check">✓</span> Add a testimonial in admin — verify it shows on homepage</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <div class="step-num">8</div>
+    <h2>Optional: custom domain</h2>
+    <p>Want <code>brightcaresolar.com</code> instead of the Railway URL?</p>
+    <ul>
+      <li>Buy a domain (Namecheap, GoDaddy, Cloudflare, etc.)</li>
+      <li>In Railway: Settings → Networking → Custom Domain → add your domain</li>
+      <li>Railway gives you DNS records (CNAME) to add at your registrar</li>
+      <li>Wait 5–30 min for DNS propagation + auto SSL certificate</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>Troubleshooting:</strong>
+    <ul style="margin-top:.5rem;">
+      <li><strong>Build fails on sharp/sqlite3:</strong> Railway uses Nixpacks which includes native build tools. Should work out of the box.</li>
+      <li><strong>Server won't start:</strong> Check the Deployments log. Most common: missing env vars (ADMIN_USER, ADMIN_PASS).</li>
+      <li><strong>Photos disappear after redeploy:</strong> You forgot the Volume (Step 4).</li>
+      <li><strong>Admin login fails:</strong> Make sure ADMIN_USER and ADMIN_PASS match exactly (case-sensitive).</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center; margin-top: 2rem;">
+    <a class="btn" href="https://railway.app" target="_blank" rel="noopener">Start Deploying →</a>
+  </div>
+</main>
+
+<footer>
+  Brightcare Solar Power &copy; 2025 · Deployment Guide
+</footer>
+</body>
+</html>

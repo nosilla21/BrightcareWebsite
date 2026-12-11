@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Brightcare Solar Power — Solar installation, maintenance, inspection, troubleshooting, repair and component replacement for solar street lights and energy systems in Bohol and nearby provinces.">
+    <meta name="keywords" content="solar street light maintenance, solar installation Bohol, solar panel repair, solar battery replacement, preventive maintenance solar">
+    <meta property="og:title" content="Brightcare Solar Power">
+    <meta property="og:description" content="Solar Installation, Maintenance &amp; Energy Solutions. Clean Energy. Brighter Tomorrow.">
+    <meta property="og:image" content="/logo.png">
+    <meta property="og:type" content="website">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; frame-src https://www.google.com; form-action 'self' https://formsubmit.co; base-uri 'self';">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <title>Brightcare Solar Power — Solar Installation, Maintenance & Energy Solutions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        img, video, svg, canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --text: #333;
+            --header-bg: rgba(255,255,255,0.98);
+            --header-text: #003366;
+            --card-bg: #ffffff;
+            --section-alt: #f7fbfa;
+            --muted: #444;
+            --border: #e2e8e9;
+        }
+        html[data-theme="dark"] {
+            --bg: #0f172a;
+            --text: #e2e8f0;
+            --header-bg: rgba(15,23,42,0.98);
+            --header-text: #93c5fd;
+            --card-bg: #1e293b;
+            --section-alt: #111827;
+            --muted: #cbd5e1;
+            --border: #334155;
+        }
+        html[data-theme="dark"] #themeToggle {
+            color: #ffffff !important;
+            border-color: #93c5fd !important;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            padding-top: 85px;
+            transition: background .3s, color .3s;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #003366;
+            padding: 0.75rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-bottom: 2px solid #1e9000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0066cc;
+            letter-spacing: 0.5px;
+        }
+
+        .logo img {
+            height: 60px;
+            width: auto;
+        }
+
+        .logo-text {
+            color: #0066cc;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #003366;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 0;
+            height: 2px;
+            background: #1e9000;
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #0066cc;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Front-page banner only — full width, never cropped */
+        .hero {
+            text-align: center;
+            background: var(--card-bg);
+        }
+
+        .hero-banner {
+            display: block;
+            width: 100%;
+            height: auto;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-cta {
+            background: var(--section-alt);
+            border-bottom: 3px solid #1e9000;
+            padding: 1.75rem 1rem 2.25rem;
+        }
+
+        .hero-cta h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #003366;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .hero-cta .tagline {
+            font-size: 1.3rem;
+            color: #0066cc;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-cta .motto {
+            font-size: 1.5rem;
+            color: #1e9000;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-cta .btn {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: #ffffff;
+        }
+
+        .hero-cta .btn:hover {
+            background: linear-gradient(135deg, #0066cc 0%, #1e9000 100%);
+            color: #ffffff;
+        }
+
+        .hero-cta .btn-secondary {
+            background: transparent;
+            color: #003366;
+            border: 2px solid #0066cc;
+        }
+
+        .hero-cta .btn-secondary:hover {
+            background: #0066cc;
+            color: #ffffff;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--card-bg);
+            color: #003366;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            background: #e8f5ff;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--card-bg);
+            color: #003366;
+        }
+
+        section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #003366;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: #1e9000;
+        }
+
+        .about {
+            background: var(--section-alt);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about::before {
+            display: none;
+        }
+
+        .about-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--muted);
+        }
+
+        .about-content h3 {
+            color: #0066cc;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .clients-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.5rem 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .clients-list li {
+            list-style: none;
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--muted);
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .clients-list li:hover {
+            transform: translateX(5px);
+            color: #1e9000;
+        }
+
+        .clients-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #0066cc;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .clients-list li:hover::before {
+            color: #1e9000;
+        }
+
+        .clients-list li::after {
+            content: '';
+            position: absolute;
+            left: 1.5rem;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: #1e9000;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+
+        .clients-list li:hover::after {
+            transform: scaleX(1);
+        }
+
+        .objective {
+            background: linear-gradient(135deg, #002b55 0%, #0055b3 100%);
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            border-radius: 14px;
+            margin-top: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 51, 102, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #1e9000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .objective:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0, 51, 102, 0.3);
+        }
+
+        .objective-badge {
+            display: inline-block;
+            background: rgba(30, 144, 0, 0.25);
+            border: 1px solid #1e9000;
+            color: #a3e635;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0.4rem 1.2rem;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .objective-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+        }
+
+        .objective-desc {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 500;
+            max-width: 750px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            border-top: 4px solid #0066cc;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,102,204,0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .service-card:hover::before {
+            opacity: 1;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 51, 102, 0.18);
+        }
+
+        .service-card h3 {
+            color: #0066cc;
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .service-card ul {
+            list-style: none;
+            padding: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .service-card ul li {
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--muted);
+            font-size: 0.95rem;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .service-card ul li:hover {
+            color: #0066cc;
+            transform: translateY(-2px);
+        }
+
+        .service-card ul li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #1e9000;
+            font-weight: bold;
+        }
+
+        .service-card p {
+            color: var(--muted);
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .why-section {
+            background: var(--section-alt);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why-section::before {
+            display: none;
+        }
+
+        .why-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .why-content p {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--muted);
+        }
+
+        .why-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.8rem 2.5rem;
+            margin: 1.5rem 0;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border-top: 4px solid #0066cc;
+        }
+
+        @media (max-width: 768px) {
+            .why-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .why-list li {
+            list-style: none;
+            padding: 0.4rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--muted);
+            transition: transform 0.2s, color 0.2s;
+        }
+
+        .why-list li:hover {
+            transform: translateX(5px);
+            color: #1e9000;
+        }
+
+        .why-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #0066cc;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+
+        .why-list li:hover::before {
+            color: #1e9000;
+        }
+
+        .why-list li::after {
+            content: '';
+            position: absolute;
+            left: 1.5rem;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: #1e9000;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+
+        .why-list li:hover::after {
+            transform: scaleX(1);
+        }
+
+        .approach {
+            background: var(--card-bg);
+        }
+
+        .approach-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem auto;
+            max-width: 1100px;
+            padding: 0 1rem;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .step-item:not(:last-child):after {
+            content: '→';
+            color: #0066cc;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .step {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            padding: 1rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(0, 51, 102, 0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: default;
+            border-left: 3px solid #1e9000;
+            width: 100%;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .step:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(0, 51, 102, 0.35);
+        }
+
+        .arrow {
+            display: none;
+        }
+
+        .approach-note {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            margin-top: 2rem;
+            font-size: 1.05rem;
+        }
+
+        .commitment {
+            background: var(--section-alt);
+        }
+
+        .commitment-content {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .commitment-content p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .contact {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact::before {
+            display: none;
+        }
+
+        .contact > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .contact h2 {
+            color: white;
+        }
+
+        .contact h2::after {
+            background: #1e9000;
+        }
+
+        .contact-info {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .contact-info p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-tagline {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 2rem 0;
+            color: #b3e5fc;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 2rem auto 0;
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid #1e9000;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #0066cc;
+            text-align: left;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .form-group textarea {
+            height: 150px;
+            resize: vertical;
+        }
+
+        .contact-form .btn {
+            background: linear-gradient(135deg, #003366 0%, #0066cc 100%);
+            color: white;
+            width: 100%;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .contact-form .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 102, 204, 0.3);
+        }
+
+        footer {
+            background: #002244;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            border-top: 3px solid #1e9000;
+        }
+
+        footer p {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        footer .motto {
+            color: #b3e5fc;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Enhancement: heading font */
+        h2, h3, .logo-text, .step {
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        /* Enhancement: gallery project cards */
+        .gallery .service-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(0, 51, 102, 0.18);
+        }
+        .gallery .service-card img {
+            transition: transform 0.4s ease;
+        }
+        .gallery .service-card:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Enhancement: floating CTA */
+        .floating-cta {
+            position: fixed;
+            right: 1.25rem;
+            bottom: 20px;
+            z-index: 999;
+            background: linear-gradient(135deg, #1e9000 0%, #0066cc 100%);
+            color: #fff;
+            padding: 0.6rem 1.1rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .floating-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            color: #fff;
+        }
+
+        @media (max-width: 1024px) {
+            section {
+                padding: 4rem 1.5rem;
+            }
+            .services-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+            }
+            .approach-steps {
+                max-width: 900px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+            .hero-cta h1 {
+                font-size: 2rem;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .approach-steps {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            .step-item:not(:last-child):after {
+                transform: rotate(90deg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            header { padding: 0.5rem 0; }
+            nav { padding: 0 1rem; flex-direction: column; gap: 0.5rem; }
+            .nav-links { flex-direction: column; gap: 0.5rem; }
+            .logo img { height: 40px; }
+            .hero-cta { padding: 1.5rem 1rem; }
+            .hero-cta h1 { font-size: 1.5rem; }
+            .service-card { padding: 1.5rem; }
+            .contact-form { padding: 1.5rem; }
+            [style*="grid-template-columns:1fr 1.4fr"] { grid-template-columns: 1fr !important; }
+            .step { padding: 0.75rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="#home" class="logo" style="text-decoration:none;">
+                <img src="logo.png" alt="Brightcare Solar Power Logo" class="logo-img">
+                <span class="logo-text">BRIGHTCARE SOLAR POWER</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#packages">Packages</a></li>
+                <li><a href="#why">Why Maintenance</a></li>
+                <li><a href="#approach">Approach</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><button id="themeToggle" type="button" aria-label="Toggle dark mode" style="background:transparent;border:2px solid #0066cc;color:#003366;padding:.3rem .7rem;border-radius:6px;cursor:pointer;font-weight:600;font-size:.9rem;">🌙 Dark</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div id="home" class="hero">
+        <img src="banner.png" class="hero-banner" alt="Brightcare Solar Power banner">
+        <div class="hero-cta">
+            <p class="tagline">Solar Installation, Maintenance &amp; Energy Solutions</p>
+            <p class="motto">Clean Energy. Brighter Tomorrow.</p>
+            <a href="#contact" class="btn">Request a Quotation</a>
+            <a href="#services" class="btn btn-secondary">Our Services</a>
+        </div>
+    </div>
+
+    <section id="about" class="about">
+        <h2>About Us</h2>
+        <div class="about-content scroll-reveal">
+            <p>Brightcare Solar Power provides solar installation, inspection, preventive maintenance, troubleshooting, repair, and component replacement services for solar lighting and energy systems.</p>
+
+            <h3>We Serve:</h3>
+            <ul class="clients-list">
+                <li>Government agencies and LGUs</li>
+                <li>Commercial establishments</li>
+                <li>Private properties</li>
+                <li>Resorts and hotels</li>
+                <li>Subdivisions</li>
+                <li>Farms and agricultural properties</li>
+                <li>Warehouses and industrial facilities</li>
+                <li>Schools and institutional facilities</li>
+                <li>Property and facility management companies</li>
+            </ul>
+
+            <div class="objective">
+                <h3 class="objective-title" style="color: #ffffff;">Keep Your Solar Systems Working.</h3>
+                <p class="objective-desc" style="color: #ffffff;">We don't just install solar — we keep it running. Through proactive inspection, documented maintenance, and timely component replacement, we make sure your solar street lights and energy systems stay bright, reliable, and efficient for years to come.</p>
+                <p style="color: #ffffff; font-size: 1.1rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0;">Clean Energy. Brighter Tomorrow.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <h2>Our Core Services</h2>
+        <div class="services-grid">
+            <div class="service-card scroll-reveal">
+                <h3>Solar Street-Light Maintenance</h3>
+                <ul>
+                    <li>Solar panel inspection and cleaning</li>
+                    <li>Battery inspection and replacement</li>
+                    <li>LED lighting inspection and replacement</li>
+                    <li>Solar charge-controller inspection/replacement</li>
+                    <li>Wiring and electrical connection inspection</li>
+                    <li>Corrosion and physical-condition assessment</li>
+                    <li>Functional testing</li>
+                    <li>Preventive maintenance</li>
+                    <li>Troubleshooting and repair</li>
+                    <li>Maintenance documentation</li>
+                </ul>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>Component Replacement</h3>
+                <ul>
+                    <li>Batteries</li>
+                    <li>Charge controllers</li>
+                    <li>LED lighting components</li>
+                    <li>Wiring and connectors</li>
+                    <li>Solar panels</li>
+                    <li>Other compatible system components</li>
+                </ul>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>Solar System Inspection</h3>
+                <p>We assess the actual condition of existing solar street lights and provide recommendations based on observed equipment condition.</p>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>Preventive Maintenance</h3>
+                <p>Regular inspection and servicing designed to identify potential failures before they result in complete system downtime.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="why" class="why-section">
+        <h2>Why Maintenance Matters</h2>
+        <div class="why-content scroll-reveal">
+            <p style="text-align:center;font-size:1.15rem;color:var(--muted);max-width:750px;margin:0 auto 1.5rem;">Solar street lights are exposed to rain, heat, dust, corrosion, and continuous outdoor operation. Regular maintenance helps identify and prevent critical issues early:</p>
+            <ul class="why-list">
+                <li>Dirty or damaged solar panels</li>
+                <li>Pole condition</li>
+                <li>Weak or defective batteries</li>
+                <li>Controller problems</li>
+                <li>Loose or damaged wiring</li>
+                <li>LED failures</li>
+                <li>Corrosion</li>
+                <li>Physical damage</li>
+                <li>Charging and operating problems</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="approach" class="approach">
+        <h2>Our Service Approach</h2>
+        <div class="approach-steps scroll-reveal">
+            <div class="step-item"><span class="step">1. INSPECT</span></div>
+            <div class="step-item"><span class="step">2. DOCUMENT</span></div>
+            <div class="step-item"><span class="step">3. DIAGNOSE</span></div>
+            <div class="step-item"><span class="step">4. RECOMMEND</span></div>
+            <div class="step-item"><span class="step">5. QUOTE</span></div>
+            <div class="step-item"><span class="step">6. SERVICE</span></div>
+            <div class="step-item"><span class="step">7. MONITOR</span></div>
+        </div>
+        <p class="approach-note scroll-reveal">Every maintenance activity can be supported by photographs, inspection findings and service documentation.</p>
+    </section>
+
+    <section id="commitment" class="commitment">
+        <h2>Our Commitment</h2>
+        <div class="commitment-content scroll-reveal">
+            <p>Brightcare Solar Power aims to provide responsive, practical and documented solar maintenance services that help property owners and organizations maximize the useful life of their solar lighting investment.</p>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Contact Us</h2>
+        <p style="text-align:center;color:#ffffff;max-width:700px;margin:-.5rem auto 2rem;font-size:1.05rem;">Have a question or need a free quotation? Reach out — we'd love to help.</p>
+        <div style="max-width:700px;margin:0 auto 2rem;">
+        <div class="contact-form scroll-reveal">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" required maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="location">Installation Location</label>
+                    <input type="text" id="location" name="location" placeholder="e.g. Tagbilaran City, Bohol" maxlength="120">
+                </div>
+                <div class="form-group">
+                    <label for="service_type">Service Needed</label>
+                    <select id="service_type" name="service_type" style="width:100%;padding:.9rem;border:2px solid #e2e8e9;border-radius:6px;font-size:1rem;">
+                        <option value="">Select a service</option>
+                        <option value="Solar Street-Light Maintenance">Solar Street-Light Maintenance</option>
+                        <option value="Component Replacement">Component Replacement</option>
+                        <option value="Solar System Inspection">Solar System Inspection</option>
+                        <option value="Preventive Maintenance">Preventive Maintenance</option>
+                        <option value="Installation">Installation</option>
+                        <option value="Repair / Troubleshooting">Repair / Troubleshooting</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="preferred_date">Preferred Date (optional)</label>
+                    <input type="date" id="preferred_date" name="preferred_date">
+                </div>
+                <div class="form-group">
+                    <label for="message">Message *</label>
+                    <textarea id="message" name="message" required placeholder="Tell us about your system and requirements..."></textarea>
+                </div>
+                <button type="submit" class="btn">Send Message</button>
+            </form>
+        </div>
+        </div>
+
+        <div class="contact-info-panel" style="background:var(--card-bg);border-radius:14px;padding:2rem;box-shadow:0 6px 24px rgba(0,51,102,.12);border-top:4px solid #1e9000;max-width:1100px;margin:2rem auto 0;">
+            <h3 style="color:#003366;margin-bottom:1.5rem;font-size:1.3rem;text-align:center;">Get in Touch</h3>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem 2.5rem;">
+                <div style="display:flex;align-items:flex-start;gap:.8rem;">
+                    <span style="font-size:1.6rem;line-height:1;">📞</span>
+                    <div><div style="font-weight:700;color:#003366;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Phone</div><div style="color:var(--muted);font-size:1rem;">0991 476 6270</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:.8rem;">
+                    <span style="font-size:1.6rem;line-height:1;">✉️</span>
+                    <div><div style="font-weight:700;color:#003366;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Email</div><div style="color:var(--muted);font-size:1rem;">info@brightcaresolar.com</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:.8rem;">
+                    <span style="font-size:1.6rem;line-height:1;">📍</span>
+                    <div><div style="font-weight:700;color:#003366;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Office Location</div><div style="color:var(--muted);font-size:1rem;">Purok 2, San Isidro, Tagbilaran City, Bohol, Philippines</div></div>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:.8rem;">
+                    <span style="font-size:1.6rem;line-height:1;">🕐</span>
+                    <div><div style="font-weight:700;color:#003366;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;">Office Hours</div><div style="color:var(--muted);font-size:1rem;">Mon-Sat, 8:00 AM - 5:00 PM</div></div>
+                </div>
+            </div>
+            <div style="border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.15);max-width:900px;margin:1rem auto 0;">
+                <iframe title="Brightcare Solar Location" src="https://www.google.com/maps?q=Tagbilaran+City+Bohol&output=embed" width="100%" height="240" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-cross-origin"></iframe>
+            </div>
+        </div>
+
+    <section id="gallery" class="gallery">
+        <h2>Project Completions</h2>
+        <div id="projectGrid" class="services-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));"></div>
+    </section>
+
+    <section id="packages" style="background:var(--section-alt);">
+        <h2 style="color:#0066cc;">Solar Packages &amp; Pricing</h2>
+        <div class="services-grid" style="max-width:1100px;margin:0 auto;">
+            <div class="service-card scroll-reveal">
+                <h3>Solar Street-Light Maintenance Package</h3>
+                <p>Inspection, cleaning, testing and maintenance report for existing solar street lights.</p>
+                <p style="font-weight:700;color:#1e9000;margin-top:.5rem;">Starting at ₱2,500 / unit</p>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>Component Replacement Package</h3>
+                <p>Battery, controller, LED or panel replacement with compatible parts and testing.</p>
+                <p style="font-weight:700;color:#1e9000;margin-top:.5rem;">Quotation upon inspection</p>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>Preventive Maintenance Plan</h3>
+                <p>Scheduled visits, documentation and recommendations to extend system life.</p>
+                <p style="font-weight:700;color:#1e9000;margin-top:.5rem;">Annual / Quarterly plans available</p>
+            </div>
+            <div class="service-card scroll-reveal">
+                <h3>New Solar Installation</h3>
+                <p>Site assessment, design, installation and commissioning for street lights and energy systems.</p>
+                <p style="font-weight:700;color:#1e9000;margin-top:.5rem;">Free quotation</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq">
+        <h2>Frequently Asked Questions</h2>
+        <div style="max-width:800px;margin:0 auto;" class="scroll-reveal">
+            <details style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+                <summary style="font-weight:600;cursor:pointer;color:#003366;">How often should solar street lights be maintained?</summary>
+                <p style="margin-top:.75rem;color:var(--muted);">We recommend inspection at least twice a year, and cleaning every 3–6 months depending on dust and weather.</p>
+            </details>
+            <details style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+                <summary style="font-weight:600;cursor:pointer;color:#003366;">Do you service other brands of solar street lights?</summary>
+                <p style="margin-top:.75rem;color:var(--muted);">Yes, we service most compatible solar street-light systems and components.</p>
+            </details>
+            <details style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+                <summary style="font-weight:600;cursor:pointer;color:#003366;">What is included in a maintenance report?</summary>
+                <p style="margin-top:.75rem;color:var(--muted);">Inspection findings, photos, identified issues, and recommendations for repair or replacement.</p>
+            </details>
+            <details style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+                <summary style="font-weight:600;cursor:pointer;color:#003366;">Do you offer warranty on replaced parts?</summary>
+                <p style="margin-top:.75rem;color:var(--muted);">Manufacturer warranties apply; our workmanship is also guaranteed. Ask for details.</p>
+            </details>
+            <details style="background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:1rem;margin-bottom:1rem;">
+                <summary style="font-weight:600;cursor:pointer;color:#003366;">What areas do you serve?</summary>
+                <p style="margin-top:.75rem;color:var(--muted);">Bohol and nearby provinces. Contact us for site assessment.</p>
+            </details>
+        </div>
+    </section>
+
+    <section id="testimonials" style="background:var(--section-alt);">
+        <h2 style="color:#1e9000;">What Our Clients Say</h2>
+        <div id="testimonialGrid" class="services-grid" style="max-width:1100px;margin:0 auto;"></div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Brightcare Solar Power. All rights reserved.</p>
+        <p class="motto">Clean Energy. Brighter Tomorrow.</p>
+    </footer>
+
+    <!-- Chatbot widget -->
+    <button id="chatToggle" aria-label="Open chat" style="position:fixed;bottom:20px;right:20px;width:65px;height:65px;border-radius:50%;background:#003366;color:#fff;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(0,51,102,.4);z-index:9998;padding:0;overflow:visible;">
+        <img src="/chatbot-icon.png" alt="Chat" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+        <span style="position:absolute;bottom:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#4ade80;border:2px solid #fff;box-shadow:0 0 8px #4ade80;"></span>
+    </button>
+    <div id="chatBox" style="display:none;position:fixed;bottom:95px;right:20px;width:340px;max-width:calc(100vw - 40px);height:460px;background:var(--card-bg);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:9999;flex-direction:column;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#003366,#0066cc);color:#fff;padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:.6rem;">
+                <img src="/chatbot-icon.png" alt="" style="width:35px;height:35px;border-radius:50%;border:2px solid rgba(255,255,255,.3);">
+                <div><strong>Brightcare Assistant</strong><div style="font-size:.7rem;opacity:.85;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;margin-right:.3rem;vertical-align:middle;"></span>Online | Powered by AI</div></div>
+            </div>
+            <button id="chatClose" style="background:transparent;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">✕</button>
+        </div>
+        <div id="chatMessages" style="flex:1;padding:1rem;overflow-y:auto;background:#f7fafd;font-size:.9rem;"></div>
+        <div style="padding:.7rem;border-top:1px solid #e0e7ef;display:flex;gap:.5rem;">
+            <input id="chatInput" type="text" placeholder="Type a message..." style="flex:1;padding:.6rem .8rem;border:1px solid #ddd;border-radius:6px;">
+            <button id="chatSend" style="width:auto;padding:.6rem 1rem;background:#003366;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Contact form posts directly to the server's /submit-form route
+        // (server.js). No JS handling needed here.
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Scroll reveal animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Front-page hero - static image, no parallax
+        // No JS needed - image is fixed at top
+
+        // Load Projects Gallery
+        const projectGrid = document.getElementById('projectGrid');
+        function loadGallery() {
+            fetch('/projects')
+                .then(res => {
+                    if (!res.ok) throw new Error('Request failed: ' + res.status);
+                    return res.json();
+                })
+                .then(projects => {
+                    projectGrid.replaceChildren();
+                    projectGrid.style.textAlign = '';
+                    if (!Array.isArray(projects) || projects.length === 0) {
+                        projectGrid.textContent = 'No projects uploaded yet.';
+                        projectGrid.style.textAlign = 'center';
+                        return;
+                    }
+                    projects.forEach(p => {
+                        const card = document.createElement('div');
+                        card.className = 'service-card scroll-reveal visible';
+                        card.style.padding = '0';
+                        card.style.overflow = 'hidden';
+
+                        const img = document.createElement('img');
+                        // Only render images served from our own /uploads folder
+                        img.src = (typeof p.image_path === 'string' && p.image_path.startsWith('/uploads/')) ? p.image_path : '';
+                        img.alt = p.title || '';
+                        img.style.cssText = 'width:100%; height:220px; object-fit:cover;';
+
+                        const body = document.createElement('div');
+                        body.style.padding = '1.5rem';
+
+                        const heading = document.createElement('h3');
+                        heading.style.marginBottom = '0.5rem';
+                        // textContent (not innerHTML) — prevents stored XSS from project titles
+                        heading.textContent = p.title || '';
+
+                        const desc = document.createElement('p');
+                        desc.style.cssText = 'font-size:0.95rem; color:var(--muted);';
+                        desc.textContent = p.description || '';
+
+                        body.appendChild(heading);
+                        body.appendChild(desc);
+                        card.appendChild(img);
+                        card.appendChild(body);
+                        projectGrid.appendChild(card);
+                    });
+                })
+                .catch(err => {
+                    console.error('Failed to load projects:', err);
+                    projectGrid.textContent = 'Projects could not be loaded. Please open this site via http://localhost:3000 (file:// will not work).';
+                    projectGrid.style.textAlign = 'center';
+                });
+        }
+        // Load Testimonials
+        const testimonialGrid = document.getElementById('testimonialGrid');
+        function loadTestimonials() {
+            if (!testimonialGrid) return;
+            fetch('/api/testimonials')
+                .then(res => res.ok ? res.json() : [])
+                .then(rows => {
+                    testimonialGrid.replaceChildren();
+                    if (!Array.isArray(rows) || rows.length === 0) {
+                        testimonialGrid.innerHTML = '<p class="empty" style="text-align:center;color:var(--muted);font-style:italic;">No testimonials yet.</p>';
+                        return;
+                    }
+                    rows.forEach(t => {
+                        const card = document.createElement('div');
+                        card.className = 'service-card scroll-reveal visible';
+                        const q = document.createElement('p');
+                        q.style.cssText = 'font-style:italic;color:#003366;';
+                        q.textContent = '"' + (t.quote || '') + '"';
+                        const a = document.createElement('p');
+                        a.style.cssText = 'margin-top:1rem;font-weight:700;color:#1e9000;';
+                        const author = t.author || '';
+                        const loc = t.location ? ' — ' + t.location : '';
+                        a.textContent = '— ' + author + loc;
+                        card.appendChild(q);
+                        card.appendChild(a);
+                        testimonialGrid.appendChild(card);
+                    });
+                })
+                .catch(() => { if (testimonialGrid) testimonialGrid.textContent = 'Could not load testimonials.'; });
+        }
+        loadTestimonials();
+        window.addEventListener('storage', (e) => { if (e.key === 'testimonials-updated') loadTestimonials(); });
+
+        loadGallery();
+        // Auto-refresh gallery when admin edits/deletes/uploads in another tab
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'projects-updated') loadGallery();
+        });
+        // Also refresh when returning to this tab
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) loadGallery();
+        });
+
+        // --- Chatbot ---
+        const chatToggle = document.getElementById('chatToggle');
+        const chatBox = document.getElementById('chatBox');
+        const chatClose = document.getElementById('chatClose');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+
+        function addMsg(text, from) {
+            const div = document.createElement('div');
+            div.style.cssText = 'margin-bottom:.7rem;display:flex;' + (from === 'user' ? 'justify-content:flex-end;' : 'align-items:flex-start;gap:.5rem;');
+
+            if (from === 'bot') {
+                const avatar = document.createElement('img');
+                avatar.src = '/chatbot-icon.png';
+                avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;border:1px solid #ddd;flex-shrink:0;margin-top:2px;';
+                div.appendChild(avatar);
+            }
+
+            const bubble = document.createElement('div');
+            bubble.style.cssText = 'max-width:80%;padding:.6rem .8rem;border-radius:10px;line-height:1.4;' +
+                (from === 'user' ? 'background:#0066cc;color:#fff;' : 'background:#eef3f9;color:#003366;');
+            bubble.textContent = text;
+            div.appendChild(bubble);
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function botReply(q) {
+            const t = q.toLowerCase();
+            if (t.includes('price') || t.includes('cost') || t.includes('quote')) return 'Pricing depends on your system size and needs. Please fill out the contact form or call us for a free quotation!';
+            if (t.includes('service') || t.includes('install')) return 'We offer solar panel installation, maintenance, battery upgrades, and solar street lighting. Check the Services section above.';
+            if (t.includes('location') || t.includes('where')) return 'We are based in Bohol and serve nearby provinces. Contact us for site assessment.';
+            if (t.includes('contact') || t.includes('email') || t.includes('phone')) return 'You can reach us via the contact form on this page, or call/email us directly. We reply within 24 hours.';
+            if (t.includes('warranty') || t.includes('guarantee')) return 'Our solar systems come with manufacturer warranties and our own workmanship guarantee. Ask us for details!';
+            if (t.includes('hello') || t.includes('hi') || t.includes('hey')) return 'Hello! 👋 How can I help you today?';
+            return 'Thanks for your message! For detailed inquiries, please use the contact form and our team will get back to you within 24 hours.';
+        }
+
+        function sendChat() {
+            const val = chatInput.value.trim();
+            if (!val) return;
+            addMsg(val, 'user');
+            chatInput.value = '';
+            setTimeout(() => addMsg(botReply(val), 'bot'), 400);
+        }
+
+        chatToggle.addEventListener('click', () => {
+            chatBox.style.display = 'flex';
+            chatToggle.style.display = 'none';
+            if (!chatMessages.children.length) addMsg('Hi! Welcome to Brightcare Solar. How can I assist you today?', 'bot');
+        });
+        chatClose.addEventListener('click', () => {
+            chatBox.style.display = 'none';
+            chatToggle.style.display = 'block';
+        });
+        chatSend.addEventListener('click', sendChat);
+        chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
+        // --- Dark / Light mode toggle ---
+        const themeToggle = document.getElementById('themeToggle');
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀ Light' : '🌙 Dark';
+        }
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) applyTheme(savedTheme);
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+        if (themeToggle) themeToggle.addEventListener('click', () => {
+            const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+
+        // Interactive tilt effect on service cards
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+inquiries.db
+uploads/
+.env
+*.log
+server.err.txt
+server.out.txt
+Obsidian/
