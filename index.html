@@ -1432,8 +1432,8 @@ function botReply(q) {
             if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀ Light' : '🌙 Dark';
         }
         const savedTheme = localStorage.getItem('theme');
-        if (savedTheme) applyTheme(savedTheme);
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+        if (savedTheme === 'dark') applyTheme('dark');
+        else applyTheme('light');
         if (themeToggle) themeToggle.addEventListener('click', () => {
             const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
             applyTheme(cur === 'dark' ? 'light' : 'dark');
