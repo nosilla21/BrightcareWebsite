@@ -9,6 +9,7 @@
     <meta property="og:description" content="Solar Installation, Maintenance &amp; Energy Solutions. Clean Energy. Brighter Tomorrow.">
     <meta property="og:image" content="/logo.png">
     <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="/logo.png">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; frame-src https://www.google.com; form-action 'self' https://formsubmit.co; base-uri 'self';">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,7 +112,11 @@
 
         .logo img {
             height: 60px;
-            width: auto;
+            width: 60px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #1e9000;
+            background: #fff;
         }
 
         .logo-text {
@@ -963,6 +968,10 @@
     <div id="home" class="hero">
         <img src="banner.png" class="hero-banner" alt="Brightcare Solar Power banner">
         <div class="hero-cta">
+            <div style="display:flex; align-items:center; justify-content:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+                <img src="logo.png" alt="Logo" style="height:80px; width:80px; border-radius:50%; border:3px solid #1e9000; background:#fff; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                <h1 style="margin-bottom:0;">BRIGHTCARE SOLAR</h1>
+            </div>
             <p class="tagline">Solar Installation, Maintenance &amp; Energy Solutions</p>
             <p class="motto">Clean Energy. Brighter Tomorrow.</p>
             <a href="#contact" class="btn">Request a Quotation</a>

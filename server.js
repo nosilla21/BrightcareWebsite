@@ -79,7 +79,7 @@ body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef3f9; color: 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 .login-box h1 { font-size: 1.6rem; margin-bottom: .5rem; color: #003366; }
 .login-box p { color: #4a6b8a; margin-bottom: 1.6rem; line-height: 1.5; font-size: 0.95rem; }
-.logo { width: 52px; height: 52px; margin: 0 auto 1rem; display: block; object-fit: contain; }
+.logo { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #1e9000; background: #fff; margin: 0 auto 1rem; display: block; object-fit: cover; }
 .input-group { margin-bottom: 1.2rem; text-align: left; }
 .label { display: block; font-size: .85rem; margin-bottom: .4rem; color: #003366; font-weight: 600; }
 .input { width: 100%; padding: .8rem; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
@@ -390,7 +390,7 @@ app.post('/upload-project', requireAuth, (req, res) => {
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef3f9; color: #003366; min-height: 100vh; display: flex; flex-direction: column; }
   header { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; padding: 0.9rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 2px 10px rgba(0,51,102,.25); }
-  header img { height: 42px; width: auto; }
+  header img { height: 42px; width: 42px; border-radius: 50%; border: 2px solid #1e9000; background: #fff; object-fit: cover; }
   header .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
   header .brand small { display: block; font-size: .7rem; font-weight: 400; opacity: .85; letter-spacing: 2px; text-transform: uppercase; }
   main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
@@ -675,7 +675,7 @@ app.post('/submit-form', (req, res) => {
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef3f9; color: #003366; min-height: 100vh; display: flex; flex-direction: column; }
   header { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; padding: 0.9rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 2px 10px rgba(0,51,102,.25); }
-  header img { height: 42px; width: auto; }
+  header img { height: 42px; width: 42px; border-radius: 50%; border: 2px solid #1e9000; background: #fff; object-fit: cover; }
   header .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
   header .brand small { display: block; font-size: .7rem; font-weight: 400; opacity: .85; letter-spacing: 2px; text-transform: uppercase; }
   main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
