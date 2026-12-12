@@ -125,12 +125,27 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: transparent;
+            border: 2px solid #0066cc;
+            color: #003366;
+            padding: 0.4rem 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
         }
 
         .nav-links {
             display: flex;
             list-style: none;
             gap: 2rem;
+            align-items: center;
         }
 
         .nav-links a {
@@ -856,9 +871,32 @@
         }
 
         @media (max-width: 768px) {
+            nav {
+                padding: 0 1rem;
+            }
+            .nav-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
             .nav-links {
-                gap: 1rem;
-                font-size: 0.9rem;
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 0.75rem;
+                padding: 1rem 0;
+                align-items: stretch;
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .nav-links li {
+                width: 100%;
+            }
+            .nav-links a,
+            .nav-links button {
+                width: 100%;
+                text-align: center;
             }
             .hero-cta h1 {
                 font-size: 2rem;
@@ -877,9 +915,10 @@
 
         @media (max-width: 480px) {
             header { padding: 0.5rem 0; }
-            nav { padding: 0 1rem; flex-direction: column; gap: 0.5rem; }
-            .nav-links { flex-direction: column; gap: 0.5rem; }
+            nav { padding: 0 1rem; }
+            .nav-links { gap: 0.5rem; }
             .logo img { height: 40px; }
+            .logo-text { font-size: 1rem; }
             .hero-cta { padding: 1.5rem 1rem; }
             .hero-cta h1 { font-size: 1.5rem; }
             .service-card { padding: 1.5rem; }
@@ -896,7 +935,8 @@
                 <img src="logo.png" alt="Brightcare Solar Power Logo" class="logo-img">
                 <span class="logo-text">BRIGHTCARE SOLAR</span>
             </a>
-            <ul class="nav-links">
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            <ul class="nav-links" id="navLinks">
                 <li><a href="#home">Home</a></li>
                 <li><a href="#about">About</a></li>
                 <li><a href="#services">Services</a></li>
@@ -1405,6 +1445,24 @@ function botReply(q) {
                 card.style.transform = '';
             });
         });
+        // Mobile nav toggle
+        const navToggle = document.getElementById('navToggle');
+        const navLinks = document.getElementById('navLinks');
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                const open = navLinks.classList.toggle('open');
+                navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                navToggle.textContent = open ? '✕' : '☰';
+            });
+            navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    navToggle.textContent = '☰';
+                }
+            }));
+        }
+
     </script>
 </body>
 </html>
