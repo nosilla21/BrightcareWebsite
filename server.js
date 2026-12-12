@@ -733,24 +733,19 @@ app.post('/submit-form', (req, res) => {
 </body>
 </html>`;
 
-        if (!transporter) {
-            return res.send(successHtml); // saved to DB; email skipped
+        // Inquiry is already saved — respond immediately, send email in background
+        res.send(successHtml);
+        if (transporter) {
+            const mailOptions = {
+                from: MAIL_USER,
+                to: MAIL_TO,
+                subject: 'New Brightcare Solar Inquiry',
+                text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nLocation: ${(location || '').replace(/[\r\n]/g, ' ')}\nService Needed: ${(service_type || '').replace(/[\r\n]/g, ' ')}\nPreferred Date: ${(preferred_date || '').replace(/[\r\n]/g, ' ')}\nMessage: ${(message || '').replace(/[\r\n]/g, ' ')}`
+            };
+            transporter.sendMail(mailOptions, (error) => {
+                if (error) console.error('Email failed (inquiry already saved):', error);
+            });
         }
-
-        const mailOptions = {
-            from: MAIL_USER,
-            to: MAIL_TO,
-            subject: 'New Brightcare Solar Inquiry',
-            text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nLocation: ${(location || '').replace(/[\r\n]/g, ' ')}\nService Needed: ${(service_type || '').replace(/[\r\n]/g, ' ')}\nPreferred Date: ${(preferred_date || '').replace(/[\r\n]/g, ' ')}\nMessage: ${(message || '').replace(/[\r\n]/g, ' ')}`
-        };
-
-        transporter.sendMail(mailOptions, (error) => {
-            if (error) {
-                // Inquiry is already saved — log it, but don't scare the visitor
-                console.error('Email failed (inquiry already saved):', error);
-            }
-            res.send(successHtml);
-        });
     });
 });
 
