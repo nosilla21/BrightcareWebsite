@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const nodemailer = require('nodemailer');
@@ -21,18 +22,26 @@ fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const db = new sqlite3.Database(DB_PATH);
 
-// Admin credentials
+// Admin credentials (fall back to defaults so local/dev login works)
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASS = process.env.ADMIN_PASS;
 if (!ADMIN_USER || !ADMIN_PASS) {
-    console.error('FATAL: ADMIN_USER and ADMIN_PASS env vars must be set.');
+    console.error('FATAL: ADMIN_USER and ADMIN_PASS must be set. Refusing to start with default credentials.');
     process.exit(1);
 }
 const crypto = require('crypto');
-const sessions = new Set();
+const sessions = new Map();
+const SESSION_TTL = 86400000;
+function pruneSessions() {
+    const now = Date.now();
+    for (const [t, exp] of sessions) if (exp <= now) sessions.delete(t);
+}
+function addSession(token) { sessions.set(token, Date.now() + SESSION_TTL); }
+function hasSession(token) { pruneSessions(); const exp = sessions.get(token); return !!exp && exp > Date.now(); }
+function removeSession(token) { sessions.delete(token); }
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 // Basic security headers
@@ -41,6 +50,9 @@ app.use((req, res, next) => {
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    if (process.env.NODE_ENV === 'production') {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
 });
 
@@ -139,33 +151,62 @@ form.addEventListener('submit', async e => {
 </html>`);
 });
 
+// Simple in-memory rate limiter for /authenticate (per IP, 5 attempts / 15 min).
+const loginAttempts = new Map();
+function loginRateLimited(ip) {
+    const now = Date.now();
+    const entry = loginAttempts.get(ip);
+    if (!entry || entry.reset <= now) {
+        loginAttempts.set(ip, { count: 0, reset: now + 15 * 60 * 1000 });
+        return false;
+    }
+    return entry.count >= 5;
+}
+function recordLoginAttempt(ip, ok) {
+    const entry = loginAttempts.get(ip);
+    if (!entry) return;
+    if (ok) { loginAttempts.delete(ip); return; }
+    entry.count += 1;
+}
+
 app.post('/authenticate', (req, res) => {
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
+    if (loginRateLimited(ip)) {
+        return res.status(429).json({ success: false, message: 'Too many attempts. Try again later.' });
+    }
     const { username, password } = req.body || {};
+    if (typeof username !== 'string' || typeof password !== 'string' ||
+        username.length > 100 || password.length > 100) {
+        recordLoginAttempt(ip, false);
+        return res.status(400).json({ success: false, message: 'Invalid username or password' });
+    }
     if (username === ADMIN_USER && password === ADMIN_PASS) {
         const token = crypto.randomBytes(32).toString('hex');
-        sessions.add(token);
+        addSession(token);
         res.cookie('admin_auth', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            maxAge: 86400000,
+            maxAge: SESSION_TTL,
             sameSite: 'strict'
         });
+        recordLoginAttempt(ip, true);
         return res.json({ success: true });
     }
+    recordLoginAttempt(ip, false);
     return res.status(401).json({ success: false, message: 'Invalid username or password' });
 });
 
 // Optional logout
 app.post('/logout', (req, res) => {
     const token = req.cookies && req.cookies.admin_auth;
-    if (token) sessions.delete(token);
+    if (token) removeSession(token);
     res.clearCookie('admin_auth');
     res.json({ ok: true });
 });
 
 function requireAuth(req, res, next) {
     const token = req.cookies && req.cookies.admin_auth;
-    if (token && sessions.has(token)) {
+    if (token && hasSession(token)) {
         return next();
     }
     if (req.method === 'GET') {
@@ -175,6 +216,79 @@ function requireAuth(req, res, next) {
 }
 
 // Protect the admin page and all admin API/upload routes
+// --- Chatbot teachable API ---
+app.get('/api/chatbot/qa', (req, res) => {
+    db.all('SELECT * FROM chatbot_qa ORDER BY id DESC', [], (err, rows) => {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json(rows || []);
+    });
+});
+app.post('/api/chatbot/qa', requireAuth, (req, res) => {
+    const { question, answer } = req.body || {};
+    if (!question || !answer) return res.status(400).json({ error: 'question and answer required' });
+    db.run('INSERT INTO chatbot_qa (question, answer) VALUES (?, ?)', [question, answer], function (err) {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json({ id: this.lastID });
+    });
+});
+app.delete('/api/chatbot/qa/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM chatbot_qa WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json({ ok: true });
+    });
+});
+app.get('/api/chatbot/unanswered', requireAuth, (req, res) => {
+    db.all('SELECT * FROM chatbot_unanswered ORDER BY id DESC', [], (err, rows) => {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json(rows || []);
+    });
+});
+app.post('/api/chatbot/unanswered', (req, res) => {
+    const { question } = req.body || {};
+    if (!question) return res.status(400).json({ error: 'question required' });
+    db.run('INSERT INTO chatbot_unanswered (question) VALUES (?)', [question], function (err) {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json({ id: this.lastID });
+    });
+});
+app.delete('/api/chatbot/unanswered/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM chatbot_unanswered WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ error: "Internal server error" });
+        res.json({ ok: true });
+    });
+});
+
+// Track page views (public)
+app.post('/api/track', (req, res) => {
+    const ip = req.ip || 'unknown';
+    const vid = ip + '|' + (req.headers['user-agent'] || '');
+    const path = (req.body && req.body.path) ? String(req.body.path).slice(0, 200) : '/';
+    db.run('INSERT INTO page_views (visitor_id, path) VALUES (?, ?)', [vid, path], () => {});
+    res.json({ ok: true });
+});
+// Admin stats
+app.get('/api/stats', requireAuth, (req, res) => {
+    const month = req.query.month || new Date().toISOString().slice(0, 7);
+    const start = month + '-01';
+    const end = month + '-31';
+    db.all(`SELECT substr(created_at,1,10) AS day, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS unique_visitors FROM page_views WHERE created_at >= ? AND created_at <= ? GROUP BY day ORDER BY day`, [start, end + ' 23:59:59'], (err, rows) => {
+        if (err) return res.status(500).json({ error: 'internal' });
+        const totals = rows.reduce((a, r) => ({ views: a.views + r.views, unique: a.unique + r.unique_visitors }), { views: 0, unique: 0 });
+        res.json({ month, days: rows, totals });
+    });
+});
+app.get('/api/stats/export', requireAuth, (req, res) => {
+    const month = req.query.month || new Date().toISOString().slice(0, 7);
+    const start = month + '-01';
+    db.all(`SELECT substr(created_at,1,10) AS day, COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS unique_visitors FROM page_views WHERE created_at >= ? AND created_at <= ? GROUP BY day ORDER BY day`, [start, month + '-31 23:59:59'], (err, rows) => {
+        if (err) return res.status(500).send('error');
+        let csv = 'Date,Page Views,Unique Visitors\n';
+        rows.forEach(r => { csv += `${r.day},${r.views},${r.unique_visitors}\n`; });
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="stats-${month}.csv"`);
+        res.send(csv);
+    });
+});
 app.get('/admin.html', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'admin.html'));
 });
@@ -188,6 +302,9 @@ db.run("CREATE TABLE IF NOT EXISTS inquiries (id INTEGER PRIMARY KEY, name TEXT,
 });
 db.run("CREATE TABLE IF NOT EXISTS projects (id INTEGER PRIMARY KEY, title TEXT, description TEXT, image_path TEXT)");
 db.run("CREATE TABLE IF NOT EXISTS testimonials (id INTEGER PRIMARY KEY, quote TEXT, author TEXT, location TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+db.run("CREATE TABLE IF NOT EXISTS chatbot_qa (id INTEGER PRIMARY KEY, question TEXT, answer TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+db.run("CREATE TABLE IF NOT EXISTS page_views (id INTEGER PRIMARY KEY, visitor_id TEXT, path TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+db.run("CREATE INDEX IF NOT EXISTS idx_pv_created ON page_views(created_at)");
 
 function escapeHtml(s) {
     return String(s == null ? '' : s)
@@ -339,7 +456,7 @@ app.post('/upload-project', requireAuth, (req, res) => {
 // Route to get projects for homepage (newest first)
 app.get('/projects', (req, res) => {
     db.all("SELECT * FROM projects ORDER BY id DESC", [], (err, rows) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return res.status(500).send("Internal server error.");
         res.json(rows);
     });
 });
@@ -347,7 +464,7 @@ app.get('/projects', (req, res) => {
 // Admin only: list all contact-form inquiries (newest first)
 app.get('/api/inquiries', requireAuth, (req, res) => {
     db.all("SELECT * FROM inquiries ORDER BY id DESC", [], (err, rows) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ error: "Internal server error." });
         res.json(rows);
     });
 });
@@ -356,7 +473,7 @@ app.get('/api/inquiries', requireAuth, (req, res) => {
 app.delete('/projects/:id', requireAuth, (req, res) => {
     const id = req.params.id;
     db.get("SELECT image_path FROM projects WHERE id = ?", [id], (err, row) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ error: "Internal server error." });
         if (!row) return res.status(404).json({ error: 'Project not found' });
 
         db.run("DELETE FROM projects WHERE id = ?", [id], (delErr) => {
@@ -382,7 +499,7 @@ app.put('/projects/:id', requireAuth, (req, res) => {
 
         const { title, description } = req.body || {};
         db.get("SELECT image_path FROM projects WHERE id = ?", [req.params.id], (err, row) => {
-            if (err) return res.status(500).json({ error: err.message });
+            if (err) return res.status(500).json({ error: "Internal server error." });
             if (!row) return res.status(404).json({ error: 'Project not found' });
 
             const oldPath = row.image_path;
@@ -437,7 +554,7 @@ app.put('/inquiries/:id', requireAuth, (req, res) => {
     const { name, email, phone, message, location, service_type, preferred_date, status } = req.body || {};
     db.run("UPDATE inquiries SET name = ?, email = ?, phone = ?, message = ?, location = ?, service_type = ?, preferred_date = ?, status = ? WHERE id = ?",
         [name || '', email || '', phone || '', message || '', location || '', service_type || '', preferred_date || '', status || 'New', req.params.id], function (err) {
-            if (err) return res.status(500).json({ error: err.message });
+            if (err) return res.status(500).json({ error: "Internal server error." });
             if (this.changes === 0) return res.status(404).json({ error: 'Inquiry not found' });
             res.json({ ok: true });
         });
@@ -446,7 +563,7 @@ app.put('/inquiries/:id', requireAuth, (req, res) => {
 // Admin only: CSV export of inquiries
 app.get('/api/inquiries/export', requireAuth, (req, res) => {
     db.all("SELECT * FROM inquiries ORDER BY id DESC", [], (err, rows) => {
-        if (err) return res.status(500).send(err.message);
+        if (err) return res.status(500).send("Internal server error.");
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', 'attachment; filename="inquiries.csv"');
         const header = ['id','name','email','phone','message','location','service_type','preferred_date','status','created_at'];
@@ -465,7 +582,7 @@ app.get('/api/inquiries/export', requireAuth, (req, res) => {
 // Public: list testimonials (newest first)
 app.get('/api/testimonials', (req, res) => {
     db.all("SELECT * FROM testimonials ORDER BY id DESC", [], (err, rows) => {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ error: "Internal server error." });
         res.json(rows || []);
     });
 });
@@ -476,7 +593,7 @@ app.post('/api/testimonials', requireAuth, (req, res) => {
     if (!quote || !quote.trim()) return res.status(400).json({ error: 'Quote is required' });
     db.run("INSERT INTO testimonials (quote, author, location) VALUES (?, ?, ?)",
         [quote.trim(), (author || '').trim(), (location || '').trim()], function (err) {
-            if (err) return res.status(500).json({ error: err.message });
+            if (err) return res.status(500).json({ error: "Internal server error." });
             res.json({ id: this.lastID, ok: true });
         });
 });
@@ -487,7 +604,7 @@ app.put('/api/testimonials/:id', requireAuth, (req, res) => {
     if (!quote || !quote.trim()) return res.status(400).json({ error: 'Quote is required' });
     db.run("UPDATE testimonials SET quote = ?, author = ?, location = ? WHERE id = ?",
         [quote.trim(), (author || '').trim(), (location || '').trim(), req.params.id], function (err) {
-            if (err) return res.status(500).json({ error: err.message });
+            if (err) return res.status(500).json({ error: "Internal server error." });
             if (this.changes === 0) return res.status(404).json({ error: 'Not found' });
             res.json({ ok: true });
         });
@@ -496,7 +613,7 @@ app.put('/api/testimonials/:id', requireAuth, (req, res) => {
 // Admin: delete testimonial
 app.delete('/api/testimonials/:id', requireAuth, (req, res) => {
     db.run("DELETE FROM testimonials WHERE id = ?", [req.params.id], function (err) {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ error: "Internal server error." });
         if (this.changes === 0) return res.status(404).json({ error: 'Not found' });
         res.json({ ok: true });
     });
@@ -505,7 +622,7 @@ app.delete('/api/testimonials/:id', requireAuth, (req, res) => {
 // Admin only: delete an inquiry
 app.delete('/inquiries/:id', requireAuth, (req, res) => {
     db.run("DELETE FROM inquiries WHERE id = ?", [req.params.id], function (err) {
-        if (err) return res.status(500).json({ error: err.message });
+        if (err) return res.status(500).json({ error: "Internal server error." });
         if (this.changes === 0) return res.status(404).json({ error: 'Inquiry not found' });
         res.json({ ok: true });
     });
@@ -519,7 +636,7 @@ app.delete('/inquiries/:id', requireAuth, (req, res) => {
 // still saved to the database and the visitor sees the success message.
 const MAIL_USER = process.env.MAIL_USER || process.env.GMAIL_USER;
 const MAIL_PASS = process.env.MAIL_PASS || process.env.GMAIL_PASS;
-const MAIL_TO = process.env.MAIL_TO || 'ajejares1111@gmail.com';
+const MAIL_TO = process.env.MAIL_TO || 'brightcaresolarpower@gmail.com';
 
 let transporter = null;
 if (MAIL_USER && MAIL_PASS) {
@@ -624,7 +741,7 @@ app.post('/submit-form', (req, res) => {
             from: MAIL_USER,
             to: MAIL_TO,
             subject: 'New Brightcare Solar Inquiry',
-            text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`
+            text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nLocation: ${(location || '').replace(/[\r\n]/g, ' ')}\nService Needed: ${(service_type || '').replace(/[\r\n]/g, ' ')}\nPreferred Date: ${(preferred_date || '').replace(/[\r\n]/g, ' ')}\nMessage: ${(message || '').replace(/[\r\n]/g, ' ')}`
         };
 
         transporter.sendMail(mailOptions, (error) => {

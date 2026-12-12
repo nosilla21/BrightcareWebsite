@@ -1,2 +1,0 @@
-WARNING: ADMIN_PASS is not set — using the default password. Set ADMIN_PASS before deploying.
-Email not configured (set MAIL_USER and MAIL_PASS) — inquiries will be saved to the database only.

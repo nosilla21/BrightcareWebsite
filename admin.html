@@ -7,14 +7,16 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Admin Dashboard | Brightcare Solar</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f7f6; padding: 2rem; }
-        .container { max-width: 900px; margin: 0 auto; background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; }
-        h2 { color: #003366; margin-bottom: 1.5rem; border-bottom: 2px solid #1e9000; padding-bottom: 0.5rem; }
+        :root { --bg: #f4f7f6; --card: #ffffff; --text: #333; --muted: #666; --border: #ddd; --accent: #003366; --accent2: #0066cc; }
+        html[data-theme="dark"] { --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #cbd5e1; --border: #334155; --accent: #93c5fd; --accent2: #60a5fa; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); padding: 2rem; transition: background .3s, color .3s; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card); padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; border: 1px solid var(--border); }
+        h2 { color: var(--accent); margin-bottom: 1.5rem; border-bottom: 2px solid #1e9000; padding-bottom: 0.5rem; }
         .form-group { margin-bottom: 1.2rem; }
-        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #0066cc; }
-        input[type="text"], textarea, input[type="file"] { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--accent2); }
+        input[type="text"], textarea, input[type="file"] { width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 6px; box-sizing: border-box; background: var(--bg); color: var(--text); }
         textarea { height: 100px; }
-        button { width: 100%; padding: 1rem; background: #003366; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button { width: 100%; padding: 1rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; }
         button:hover { background: #1e9000; }
         .icon-btn { width: auto; padding: 0.35rem 0.6rem; background: #0066cc; font-size: 0.9rem; margin-right: 0.4rem; }
         .icon-btn:hover { background: #1e9000; }
@@ -25,11 +27,48 @@
         table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
         th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #eee; vertical-align: top; word-break: break-word; }
         th { background: #f0f6fb; color: #003366; }
-        .empty { color: #666; font-style: italic; }
-        .badge { display: inline-block; background: #e8f5e9; color: #1e9000; padding: 0.15rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 700; }
+        .badge { display:inline-block; padding:.2rem .6rem; border-radius:999px; background:#e8f0fe; color:#003366; font-size:.8rem; font-weight:600; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--bg); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
+        .stat-val { display: block; font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: .2rem; }
+        .stat-label { font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
     </style>
 </head>
 <body>
+    <header style="background:linear-gradient(135deg,#003366,#0066cc);color:#fff;padding:1.2rem 2rem;margin:-2rem -2rem 2rem;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:1rem;box-shadow:0 4px 15px rgba(0,0,0,.15);">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <img src="/logo.png" alt="Brightcare Solar" style="height:48px;width:auto;">
+            <div>
+                <div style="font-size:1.3rem;font-weight:700;letter-spacing:.3px;">Brightcare Solar Power</div>
+                <div style="font-size:.8rem;opacity:.85;letter-spacing:1.5px;text-transform:uppercase;">Admin Dashboard</div>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;">
+            <button class="theme-toggle" id="themeToggle" style="position:static;padding:.35rem .7rem;font-size:.8rem;">🌙 Dark</button>
+            <button id="logoutBtn" style="padding:.35rem .7rem;background:#c0392b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:.8rem;">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+            <h2 style="margin-bottom:0;border:none;padding:0;">Site Statistics</h2>
+            <div style="display:flex;gap:.5rem;align-items:center;">
+                <input type="month" id="statsMonth" style="width:auto;padding:.4rem;">
+                <button id="exportStats" style="width:auto;padding:.5rem 1rem;background:#1e9000;">Excel Export</button>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-val" id="totalViews">-</span>
+                <span class="stat-label">Total Page Views</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-val" id="totalUnique">-</span>
+                <span class="stat-label">Unique Visitors</span>
+            </div>
+        </div>
+        <div id="statsTable"><p class="empty">Loading stats…</p></div>
+    </div>
     <div class="container">
         <h2>Upload Project Completion</h2>
         <form action="/upload-project" method="POST" enctype="multipart/form-data">
@@ -117,7 +156,7 @@
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.className = 'icon-btn delete';
-                    delBtn.textContent = '🗑';
+                    delBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
                     delBtn.title = 'Delete project';
                     delBtn.setAttribute('aria-label', 'Delete project');
                     delBtn.addEventListener('click', () => deleteProject(p.id, delBtn));
@@ -138,18 +177,43 @@
     }
 
     function deleteProject(id, btn) {
-        if (!window.confirm('Delete this project? This cannot be undone.')) return;
-        btn.disabled = true;
-        btn.textContent = '🗑️ …';
-        fetch('/projects/' + encodeURIComponent(id), { method: 'DELETE' })
-            .then(res => { if (!res.ok) throw new Error('Delete failed'); return res.json(); })
-            .then(() => { loadProjects(); localStorage.setItem('projects-updated', Date.now().toString()); })
-            .catch(err => {
-                console.error(err);
-                btn.disabled = false;
-                btn.textContent = '🗑️';
-                alert('Failed to delete project. Please try again.');
-            });
+        const backdrop = document.createElement('div');
+        backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;';
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#fff;border-radius:12px;padding:1.8rem;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:center;';
+        card.innerHTML = `
+            <div style="width:56px;height:56px;border-radius:50%;background:#fdecea;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            </div>
+            <h3 style="color:#003366;margin-bottom:.5rem;">Delete Project?</h3>
+            <p style="color:#666;font-size:.9rem;margin-bottom:1.5rem;line-height:1.5;">This action cannot be undone. The project and its photo will be permanently removed.</p>
+            <div style="display:flex;gap:.6rem;justify-content:center;">
+                <button type="button" id="cancelDel" style="width:auto;padding:.6rem 1.4rem;background:#999;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Cancel</button>
+                <button type="button" id="confirmDel" style="width:auto;padding:.6rem 1.4rem;background:#c0392b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Delete</button>
+            </div>`;
+        backdrop.appendChild(card);
+        document.body.appendChild(backdrop);
+        const close = () => document.body.removeChild(backdrop);
+        card.querySelector('#cancelDel').addEventListener('click', close);
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+        card.querySelector('#confirmDel').addEventListener('click', () => {
+            const confirmBtn = card.querySelector('#confirmDel');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Deleting…';
+            btn.disabled = true;
+            btn.textContent = '🗑️ …';
+            fetch('/projects/' + encodeURIComponent(id), { method: 'DELETE' })
+                .then(res => { if (!res.ok) throw new Error('Delete failed'); return res.json(); })
+                .then(() => { close(); loadProjects(); localStorage.setItem('projects-updated', Date.now().toString()); })
+                .catch(err => {
+                    console.error(err);
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Delete';
+                    btn.disabled = false;
+                    btn.textContent = '🗑️';
+                    alert('Failed to delete project. Please try again.');
+                });
+        });
     }
 
     function editProject(p) {
@@ -347,7 +411,7 @@
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.className = 'icon-btn delete';
-                    delBtn.textContent = '🗑';
+                    delBtn.textContent = 'Delete';
                     delBtn.title = 'Delete inquiry';
                     delBtn.setAttribute('aria-label', 'Delete inquiry');
                     delBtn.addEventListener('click', () => deleteInquiry(r.id, delBtn));
@@ -364,18 +428,39 @@
     }
 
     function deleteInquiry(id, btn) {
-        if (!window.confirm('Delete this inquiry? This cannot be undone.')) return;
-        btn.disabled = true;
-        btn.textContent = '🗑️ …';
-        fetch('/inquiries/' + encodeURIComponent(id), { method: 'DELETE' })
-            .then(res => { if (!res.ok) throw new Error('Delete failed'); return res.json(); })
-            .then(() => loadInquiries())
-            .catch(err => {
-                console.error(err);
-                btn.disabled = false;
-                btn.textContent = '🗑️ Delete';
-                alert('Failed to delete inquiry. Please try again.');
-            });
+        const backdrop = document.createElement('div');
+        backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem;';
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#fff;border-radius:12px;padding:1.8rem;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:center;';
+        card.innerHTML = `
+            <div style="width:56px;height:56px;border-radius:50%;background:#fdecea;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+            </div>
+            <h3 style="color:#003366;margin-bottom:.5rem;">Delete Inquiry?</h3>
+            <p style="color:#666;font-size:.9rem;margin-bottom:1.5rem;line-height:1.5;">This action cannot be undone. The inquiry will be permanently removed.</p>
+            <div style="display:flex;gap:.6rem;justify-content:center;">
+                <button type="button" id="cancelDel" style="width:auto;padding:.6rem 1.4rem;background:#999;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Cancel</button>
+                <button type="button" id="confirmDel" style="width:auto;padding:.6rem 1.4rem;background:#c0392b;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Delete</button>
+            </div>`;
+        backdrop.appendChild(card);
+        document.body.appendChild(backdrop);
+        const close = () => document.body.removeChild(backdrop);
+        card.querySelector('#cancelDel').addEventListener('click', close);
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+        card.querySelector('#confirmDel').addEventListener('click', () => {
+            const confirmBtn = card.querySelector('#confirmDel');
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Deleting…';
+            fetch('/inquiries/' + encodeURIComponent(id), { method: 'DELETE' })
+                .then(res => { if (!res.ok) throw new Error('Delete failed'); return res.json(); })
+                .then(() => { close(); loadInquiries(); })
+                .catch(err => {
+                    console.error(err);
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = 'Delete';
+                    alert('Failed to delete inquiry. Please try again.');
+                });
+        });
     }
 
     function editInquiry(r) {
@@ -431,6 +516,62 @@
         window.open('/api/inquiries/export', '_blank');
     });
 
+    // --- Dark / Light mode toggle ---
+    const themeToggle = document.getElementById('themeToggle');
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        if (themeToggle) themeToggle.textContent = theme === 'dark' ? '☀ Light' : '🌙 Dark';
+    }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) applyTheme(savedTheme);
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+    if (themeToggle) themeToggle.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', async () => {
+        try { await fetch('/logout', { method: 'POST' }); } catch (e) {}
+        window.location.href = '/';
+    });
+
+    // Stats
+    const statsMonth = document.getElementById('statsMonth');
+    const totalViews = document.getElementById('totalViews');
+    const totalUnique = document.getElementById('totalUnique');
+    const statsTable = document.getElementById('statsTable');
+    statsMonth.value = new Date().toISOString().slice(0, 7);
+
+    function loadStats() {
+    const m = statsMonth.value;
+    fetch('/api/stats?month=' + encodeURIComponent(m))
+        .then(r => { if (!r.ok) throw new Error('Failed to load stats'); return r.json(); })
+        .then(data => {
+            totalViews.textContent = data.totals.views;
+            totalUnique.textContent = data.totals.unique;
+            const t = document.createElement('table');
+            t.innerHTML = '<tr><th>Date</th><th>Views</th><th>Unique Visitors</th></tr>';
+            if (!data.days || data.days.length === 0) {
+                statsTable.innerHTML = '<p class="empty">No page views recorded for this month yet.</p>';
+                return;
+            }
+            data.days.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${escapeHtml(d.day)}</td><td>${d.views}</td><td>${d.unique_visitors}</td>`;
+                t.appendChild(tr);
+            });
+            statsTable.replaceChildren(t);
+        })
+        .catch(err => {
+            console.error(err);
+            statsTable.innerHTML = '<p class="empty">Could not load statistics. Make sure you are logged in.</p>';
+        });
+}
+    statsMonth.addEventListener('change', loadStats);
+    document.getElementById('exportStats').addEventListener('click', () => window.open('/api/stats/export?month=' + statsMonth.value));
+    loadStats();
     loadProjects();
     loadTestimonials();
     loadInquiries();
