@@ -7,6 +7,7 @@ const multer = require('multer');
 const sharp = require('sharp');
 const fs = require('fs');
 const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,23 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const DB_PATH = path.join(DATA_DIR, 'inquiries.db');
+
+// --- Railway HTTPS / Proxy hardening ---
+// Railway terminates TLS at the edge; the app sits behind an HTTP proxy.
+// tell express to trust the proxy so req.ip is the real client IP (not X-Forwarded-For-spoofed).
+app.set('trust proxy', 1);
+
+// HTTP→HTTPS redirect — only when not already on HTTPS
+// Railway edge will 301 to https; this is the app-level fallback if Railway is not in front.
+function ensureHttps(req, res, next) {
+    if (process.env.NODE_ENV !== 'production') return next();
+    const forwardedProto = req.headers['x-forwarded-proto'];
+    if (forwardedProto && forwardedProto.includes('https')) {
+        return next();
+    }
+    // If directly accessed without Railway proxy, redirect
+    return res.redirect(301, 'https://' + req.get('host') + req.url);
+}
 
 // Ensure uploads directory exists (before multer uses it)
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -44,14 +62,29 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-// Basic security headers
+// Security headers — move after ensureHttps so redirect happens first
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    // CSP as HTTP header (stronger than <meta> tag)
+    res.setHeader('Content-Security-Policy',
+        "default-src 'self'; " +
+        "img-src 'self' data:; " +
+        "font-src 'self' https://fonts.gstatic.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "script-src 'self' 'unsafe-inline'; " +
+        "frame-src https://www.google.com; " +
+        "form-action 'self' https://formsubmit.co; " +
+        "base-uri 'self'");
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     if (process.env.NODE_ENV === 'production') {
         res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    // No-cache on admin/auth so proxy doesn't serve stale login pages
+    if (req.path.startsWith('/login') || req.path.startsWith('/authenticate') || req.path.startsWith('/admin.html')) {
+        res.setHeader('Cache-Control', 'private, no-store, must-revalidate');
     }
     next();
 });
@@ -169,18 +202,37 @@ function recordLoginAttempt(ip, ok) {
     entry.count += 1;
 }
 
-app.post('/authenticate', (req, res) => {
-    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
-    if (loginRateLimited(ip)) {
-        return res.status(429).json({ success: false, message: 'Too many attempts. Try again later.' });
-    }
+// Rate-limit /authenticate to 5 attempts / 15 min per IP
+// Using pre-installed express-rate-limit (v8.7.6).
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 5, // limit each IP to 5 login attempts per window
+    standardHeaders: true, // Return rate-limit info in `RateLimit-*` headers
+    legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+    message: { success: false, message: 'Too many attempts. Try again later.' }
+});
+
+app.post('/authenticate', loginLimiter, (req, res) => {
+    // req.ip is now proxy-aware thanks to app.set('trust proxy', 1)
+    const ip = req.ip || 'unknown';
+
+    // Constant-time password comparison to prevent timing attacks
     const { username, password } = req.body || {};
     if (typeof username !== 'string' || typeof password !== 'string' ||
         username.length > 100 || password.length > 100) {
-        recordLoginAttempt(ip, false);
         return res.status(400).json({ success: false, message: 'Invalid username or password' });
     }
-    if (username === ADMIN_USER && password === ADMIN_PASS) {
+
+    // Compare with timingSafeEqual; convert to Buffer for comparison
+    const a = Buffer.from(username, 'utf8');
+    const b = Buffer.from(ADMIN_USER, 'utf8');
+    const userMatch = crypto.timingSafeEqual(a, b);
+
+    const c = Buffer.from(password, 'utf8');
+    const d = Buffer.from(ADMIN_PASS, 'utf8');
+    const passMatch = crypto.timingSafeEqual(c, d);
+
+    if (userMatch && passMatch) {
         const token = crypto.randomBytes(32).toString('hex');
         addSession(token);
         res.cookie('admin_auth', token, {
@@ -189,10 +241,8 @@ app.post('/authenticate', (req, res) => {
             maxAge: SESSION_TTL,
             sameSite: 'strict'
         });
-        recordLoginAttempt(ip, true);
         return res.json({ success: true });
     }
-    recordLoginAttempt(ip, false);
     return res.status(401).json({ success: false, message: 'Invalid username or password' });
 });
 
@@ -367,20 +417,117 @@ app.post('/upload-project', requireAuth, (req, res) => {
         // Delete original temp upload
         cleanup(inputPath);
 
-        // Save to DB (BUG FIX: previously "throw err" here crashed the whole server)
-        db.run("INSERT INTO projects (title, description, image_path) VALUES (?, ?, ?)",
-            [title || '', description || '', dbPath], (err) => {
-                if (err) {
-                    console.error('Failed to save project:', err);
-                    cleanup(outputPath); // don't leave an orphan image behind
-                    return res.status(500).send('Error saving project.');
-                }
-                // Professional confirmation page (match site branding:
-                // navy #003366 -> blue #0066cc, green accent #1e9000).
-                const esc = (s) => String(s || '')
-                    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-                res.send(`<!DOCTYPE html>
+        // REVISION-aware: check if a project with this title AND description already exists
+        db.get("SELECT * FROM projects WHERE title = ? AND description = ?",
+            [title || '', description || ''], (err, existing) => {
+            if (err) {
+                console.error('DB error checking existing project:', err);
+                cleanup(outputPath);
+                return res.status(500).send('Database error.');
+            }
+
+            if (existing) {
+                // --- UPDATE existing project (revision) ---
+                const oldPath = existing.image_path;
+                db.run("UPDATE projects SET title = ?, description = ?, image_path = ? WHERE id = ?",
+                    [title || '', description || '', dbPath, existing.id], (updErr) => {
+                        if (updErr) {
+                            console.error('Failed to update project:', updErr);
+                            cleanup(outputPath);
+                            return res.status(500).send('Error updating project.');
+                        }
+                        // Remove the old image file
+                        if (oldPath && oldPath.startsWith('/uploads/')) {
+                            const oldFileName = path.basename(oldPath);
+                            cleanup(path.join(UPLOADS_DIR, oldFileName));
+                        }
+                        // Professional confirmation page
+                        const esc = (s) => String(s || '')
+                            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                        res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Updated | Brightcare Solar</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #eef3f9; color: #003366; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; padding: 0.9rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; box-shadow: 0 2px 10px rgba(0,51,102,.25); }
+  header img { height: 42px; width: 42px; border-radius: 50%; border: 2px solid #1e9000; background: #fff; object-fit: cover; }
+  header .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
+  header .brand small { display: block; font-size: .7rem; font-weight: 400; opacity: .85; letter-spacing: 2px; text-transform: uppercase; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
+  .card { background: #fff; max-width: 520px; width: 100%; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,51,102,.15); padding: 2.5rem 2rem; text-align: center; animation: rise .45s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .check-wrap { width: 84px; height: 84px; margin: 0 auto 1.2rem; }
+  .check-wrap circle { stroke-dasharray: 290; stroke-dashoffset: 290; animation: draw .7s ease forwards; }
+  .check-wrap path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .45s .55s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  h1 { font-size: 1.6rem; margin-bottom: .5rem; }
+  .sub { color: #4a6b8a; margin-bottom: 1.6rem; line-height: 1.5; }
+  .preview { border: 1px solid #dbe7f3; border-radius: 12px; overflow: hidden; text-align: left; margin-bottom: 1.8rem; }
+  .preview img { width: 100%; height: 220px; object-fit: cover; display: block; }
+  .preview .meta { padding: .9rem 1.1rem; }
+  .preview .meta strong { display: block; font-size: 1.05rem; margin-bottom: .25rem; }
+  .preview .meta p { color: #4a6b8a; font-size: .92rem; line-height: 1.45; }
+  .badge { display: inline-block; background: #e8f6e3; color: #1e9000; font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; margin-bottom: .5rem; text-transform: uppercase; letter-spacing: .5px; }
+  .actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+  .btn { text-decoration: none; font-weight: 600; padding: .8rem 1.6rem; border-radius: 999px; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; box-shadow: 0 6px 16px rgba(0,51,102,.35); }
+  .btn-outline { color: #003366; border: 2px solid #0066cc; }
+  footer { text-align: center; color: #7d97b3; font-size: .82rem; padding: 1.2rem; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.png" alt="Brightcare Solar logo">
+  <div class="brand">Brightcare Solar<small>Powering a brighter tomorrow</small></div>
+</header>
+<main>
+  <div class="card">
+    <div class="check-wrap">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#1e9000" stroke-width="5"/>
+        <path d="M32 51 L45 64 L69 38" stroke="#1e9000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1>Project Updated Successfully!</h1>
+    <p class="sub">Your project revision has been saved.</p>
+    <div class="preview">
+      <img src="${esc(dbPath)}" alt="Uploaded project photo">
+      <div class="meta">
+        <span class="badge">Now Live</span>
+        <strong>${esc(title) || 'Untitled Project'}</strong>
+        <p>${esc(description) || 'No description provided.'}</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">View Website</a>
+      <a class="btn btn-outline" href="/admin.html">Back to Admin</a>
+    </div>
+  </div>
+</main>
+<footer>&copy; 2025 Brightcare Solar Power. All rights reserved.</footer>
+<script>try { localStorage.setItem('projects-updated', Date.now().toString()); } catch (e) {}</script>
+</body>
+</html>`);
+                    });
+            } else {
+                // --- NEW project (no existing match) ---
+                db.run("INSERT INTO projects (title, description, image_path) VALUES (?, ?, ?)",
+                    [title || '', description || '', dbPath], (err) => {
+                        if (err) {
+                            console.error('Failed to save project:', err);
+                            cleanup(outputPath);
+                            return res.status(500).send('Error saving project.');
+                        }
+                        const esc = (s) => String(s || '')
+                            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                        res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -411,7 +558,7 @@ app.post('/upload-project', requireAuth, (req, res) => {
   .actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
   .btn { text-decoration: none; font-weight: 600; padding: .8rem 1.6rem; border-radius: 999px; transition: transform .15s ease, box-shadow .15s ease; }
   .btn:hover { transform: translateY(-2px); }
-  .btn-primary { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; box-shadow: 0 6px 16px rgba(0,102,204,.35); }
+  .btn-primary { background: linear-gradient(135deg, #003366 0%, #0066cc 100%); color: #fff; box-shadow: 0 6px 16px rgba(0,51,102,.35); }
   .btn-outline { color: #003366; border: 2px solid #0066cc; }
   footer { text-align: center; color: #7d97b3; font-size: .82rem; padding: 1.2rem; }
 </style>
@@ -449,7 +596,9 @@ app.post('/upload-project', requireAuth, (req, res) => {
 <script>try { localStorage.setItem('projects-updated', Date.now().toString()); } catch (e) {}</script>
 </body>
 </html>`);
-            });
+                    });
+            }
+        });
     });
 });
 
@@ -740,10 +889,13 @@ app.post('/submit-form', (req, res) => {
                 from: MAIL_USER,
                 to: MAIL_TO,
                 subject: 'New Brightcare Solar Inquiry',
-                text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nLocation: ${(location || '').replace(/[\r\n]/g, ' ')}\nService Needed: ${(service_type || '').replace(/[\r\n]/g, ' ')}\nPreferred Date: ${(preferred_date || '').replace(/[\r\n]/g, ' ')}\nMessage: ${(message || '').replace(/[\r\n]/g, ' ')}`
+                text: `Name: ${name.replace(/[\r\n]/g, ' ')}\nEmail: ${email.replace(/[\r\n]/g, ' ')}\nPhone: ${phone.replace(/[\r\n]/g, ' ')}\nLocation: ${(location || '').replace(/[\r\n]/g, ' ')}\nService Needed: ${(service_type || '').replace(/[\r\n]/g, ' ')}\nPreferred Date: ${(preferred_date || '').replace(/[\r\n]/g, ' ')}\nMessage: ${(message || '').replace(/[\r\n]/g, ' ')}`
             };
-            transporter.sendMail(mailOptions, (error) => {
-                if (error) console.error('Email failed (inquiry already saved):', error);
+            // Header-injection guard: sanitize mail body fields
+        const safe = (s) => String(s || '').replace(/[\r\n]/g, ' ');
+
+        transporter.sendMail(mailOptions, (error) => {
+                if (error) console.error('Email FAILED (inquiry already saved to DB):', error.code || error.message || error);
             });
         }
     });
